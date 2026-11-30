@@ -119,3 +119,55 @@ def test_the_manifest_declares_a_two_step_command():
     [command] = manifest['contributes']['commands']
     assert command['query']['fallback'] is True
     assert manifest['capabilities'] == ['network']
+
+
+def test_a_search_stuck_on_a_dead_network_answers_unreachable_in_time():
+    # With the Wi-Fi gone a lookup can hang past every timeout urllib has; Rubiture kills a
+    # plugin that does not answer a query in 15 s
+    import threading
+    import time
+    release = threading.Event()
+
+    def hangs(url, timeout):
+        release.wait(30)
+        raise urllib.error.URLError('no network')
+
+    plugin = PubChemPlugin(hangs, query_deadline=0.2)
+    started = time.monotonic()
+    [reply] = ask(plugin, query('aspirin'))
+    assert time.monotonic() - started < 2
+    assert reply['result'] == {'results': [], 'message': UNREACHABLE}
+    release.set()
+
+
+def test_after_an_unreachable_answer_the_next_searches_answer_at_once():
+    calls = []
+
+    def counting_offline(url, timeout):
+        calls.append(url)
+        return offline(url, timeout)
+
+    now = [100.0]
+    plugin = PubChemPlugin(counting_offline, clock=lambda: now[0])
+    [first] = ask(plugin, query('aspirin'))
+    asked = len(calls)
+    assert first['result']['message'] == UNREACHABLE and asked > 0
+    [second] = ask(plugin, query('caffeine'))
+    assert second['result']['message'] == UNREACHABLE
+    assert len(calls) == asked                      # nothing sent while it is known to be down
+    now[0] += 11
+    ask(plugin, query('caffeine'))
+    assert len(calls) > asked                       # then it tries again
+
+
+def test_placing_a_row_also_answers_within_its_deadline():
+    import threading
+    release = threading.Event()
+
+    def hangs(url, timeout):
+        release.wait(30)
+        raise urllib.error.URLError('no network')
+
+    [reply] = ask(PubChemPlugin(hangs, invoke_deadline=0.2), invoke('2244'))
+    assert reply['result'] == {'ok': False, 'error': UNREACHABLE}
+    release.set()
