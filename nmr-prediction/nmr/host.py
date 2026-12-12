@@ -1,8 +1,8 @@
-"""Asking Rubiture something mid-request: newline-delimited JSON-RPC on the plugin's own stdin and
-stdout, the same channel Rubiture's requests come in on.
+"""Asking Chemetis something mid-request: newline-delimited JSON-RPC on the plugin's own stdin and
+stdout, the same channel Chemetis's requests come in on.
 
-Rubiture sends a plugin one request at a time and waits for its answer, so while the plugin waits
-on its own call nothing else of Rubiture's is pending; anything else that arrives is answered
+Chemetis sends a plugin one request at a time and waits for its answer, so while the plugin waits
+on its own call nothing else of Chemetis's is pending; anything else that arrives is answered
 with an error rather than left hanging.
 """
 
@@ -13,7 +13,7 @@ import sys
 
 
 class HostError(RuntimeError):
-    """Rubiture refused the call (a capability not declared, an older Rubiture without it)."""
+    """Chemetis refused the call (a capability not declared, an older Chemetis without it)."""
 
 
 class Host:
@@ -27,7 +27,7 @@ class Host:
         self._writer.flush()
 
     def read(self) -> dict | None:
-        """The next message, or None once Rubiture has closed the channel."""
+        """The next message, or None once Chemetis has closed the channel."""
         while True:
             line = self._reader.readline()
             if not line:
@@ -47,7 +47,7 @@ class Host:
         while True:
             message = self.read()
             if message is None:
-                raise HostError('Rubiture closed the channel')
+                raise HostError('Chemetis closed the channel')
             if 'method' in message:
                 if message.get('id') is not None:
                     self.send({'jsonrpc': '2.0', 'id': message['id'],

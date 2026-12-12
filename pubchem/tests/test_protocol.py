@@ -1,4 +1,4 @@
-"""main.py as Rubiture runs it: JSON-RPC requests in, answers out. The network is faked, except
+"""main.py as Chemetis runs it: JSON-RPC requests in, answers out. The network is faked, except
 in the subprocess test, which sends nothing that would reach it."""
 
 import json
@@ -29,7 +29,7 @@ def invoke(cid, id=3):
             'params': {'contributionId': 'search', 'kind': 'command', 'context': {}, 'result': {'id': cid}}}
 
 
-def test_a_query_answers_rows_rubiture_can_show(heme_pubchem):
+def test_a_query_answers_rows_chemetis_can_show(heme_pubchem):
     [reply] = ask(PubChemPlugin(heme_pubchem), query('heme'))
     rows = reply['result']['results']
     assert rows[0]['id'] == '26945'
@@ -122,7 +122,7 @@ def test_the_manifest_declares_a_two_step_command():
 
 
 def test_a_search_stuck_on_a_dead_network_answers_unreachable_in_time():
-    # With the Wi-Fi gone a lookup can hang past every timeout urllib has; Rubiture kills a
+    # With the Wi-Fi gone a lookup can hang past every timeout urllib has; Chemetis kills a
     # plugin that does not answer a query in 15 s
     import threading
     import time

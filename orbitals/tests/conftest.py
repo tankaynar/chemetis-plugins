@@ -1,4 +1,4 @@
-"""The plugin without Rubiture: a fake host that answers its calls from a script."""
+"""The plugin without Chemetis: a fake host that answers its calls from a script."""
 
 import json
 import os
@@ -10,11 +10,11 @@ sys.path.insert(0, ROOT)
 from orbitals import model  # noqa: E402
 
 
-class FakeRubiture:
-    """Plays Rubiture for Host: records what the plugin sends, answers calls by method.
+class FakeChemetis:
+    """Plays Chemetis for Host: records what the plugin sends, answers calls by method.
 
     `answers` maps a method (or "scene:<operation>") to a result or a function of the params.
-    `inbound` is a list of requests Rubiture sends while the plugin waits on a call of that
+    `inbound` is a list of requests Chemetis sends while the plugin waits on a call of that
     method, e.g. dialogEvents while a dialog is open; their replies are kept in `replies`.
     """
 

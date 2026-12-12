@@ -1,6 +1,6 @@
-# Rubiture plugins
+# Chemetis plugins
 
-Plugins for the Rubiture chemical drawing app:
+Plugins for the Chemetis chemical drawing app:
 
 | Folder | Plugin | What it adds |
 |---|---|---|

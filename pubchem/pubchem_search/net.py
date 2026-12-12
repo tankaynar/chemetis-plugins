@@ -1,7 +1,7 @@
 """The one way this plugin reaches the network: HTTPS GETs to PubChem.
 
-Rubiture runs the plugin only once the user has turned it on (Settings → Plugins), and grants it
-the network for that (its `network` capability); Rubiture itself never goes online.
+Chemetis runs the plugin only once the user has turned it on (Settings → Plugins), and grants it
+the network for that (its `network` capability); Chemetis itself never goes online.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ import ssl
 import sys
 import urllib.request
 
-USER_AGENT = 'Rubiture-PubChem/1.0'
+USER_AGENT = 'Chemetis-PubChem/1.0'
 
 # Where operating systems keep their root certificates as one PEM file: macOS (the system
 # bundle Apple maintains), Debian/Ubuntu/Arch, Fedora/RHEL, openSUSE, Alpine.

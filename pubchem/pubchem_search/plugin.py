@@ -1,12 +1,12 @@
-"""The plugin's answers to Rubiture: `query` (a search, as palette rows) and `invoke` (a row
-chosen: PubChem's drawing of it, for Rubiture to place).
+"""The plugin's answers to Chemetis: `query` (a search, as palette rows) and `invoke` (a row
+chosen: PubChem's drawing of it, for Chemetis to place).
 
 Answers are kept for a few minutes, so typing back to an earlier query, or the same search in
 a moment, asks PubChem nothing; PubChem asks for no more than five requests a second.
 
 **Every answer comes within a deadline.** With the connection gone a request can hang far past
 its own timeout (urllib's covers connecting and reading, not the DNS lookup, which macOS can
-hold for 30 s when the Wi-Fi drops), and a search makes several. Rubiture takes a plugin that
+hold for 30 s when the Wi-Fi drops), and a search makes several. Chemetis takes a plugin that
 does not answer a query in 15 s for crashed and kills it, so the work runs on a thread of its
 own and the answer is "could not be reached" once the deadline passes; the stuck request ends
 in the background. After that answer the plugin says so at once for OFFLINE_SECONDS rather than
@@ -24,7 +24,7 @@ from . import search as pubchem
 
 CACHE_SECONDS = 300
 CACHE_SIZE = 100
-QUERY_DEADLINE = 8.0      # s; Rubiture's QueryTimeout is 15
+QUERY_DEADLINE = 8.0      # s; Chemetis's QueryTimeout is 15
 INVOKE_DEADLINE = 12.0
 OFFLINE_SECONDS = 10.0
 
@@ -55,7 +55,7 @@ class PubChemPlugin:
     def _within(deadline, work):
         """work() on a thread of its own, or TimeoutError once `deadline` seconds pass. The
         thread is a daemon: one stuck on a dead network neither holds up the answer nor keeps
-        the plugin from exiting when Rubiture stops it."""
+        the plugin from exiting when Chemetis stops it."""
         outcome = {}
         done = threading.Event()
 
@@ -158,7 +158,7 @@ class PubChemPlugin:
         except Exception as error:
             if not hit.get('smiles'):
                 return {'ok': False, 'error': _failure_message(error)}
-        # No drawing to be had: Rubiture lays out the SMILES the search found.
+        # No drawing to be had: Chemetis lays out the SMILES the search found.
         if hit.get('smiles'):
             return {'ok': True, 'place': {'smiles': hit['smiles'], 'title': title}}
         return {'ok': False, 'error': f'PubChem has no structure for CID {cid}.'}

@@ -1,1 +1,1 @@
-"""Teaching: a Rubiture plugin for teaching organic chemistry."""
+"""Teaching: a Chemetis plugin for teaching organic chemistry."""
