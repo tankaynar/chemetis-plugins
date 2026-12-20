@@ -5,9 +5,8 @@ One peak per set of equivalent atoms (a symmetry class), so para-substituted ben
 aromatic ¹H peaks of 2H each, as it is reported. With part of a molecule selected (`focus`),
 only its peaks are shown, predicted from the whole molecule's surroundings.
 
-Where the user has calculated a molecule's shifts with ORCA (calculated.py), its peaks are at
-the calculated shifts instead, and the card says by which method; where they have not, and ORCA
-is set up, it offers to.
+Where the user has calculated a molecule's shifts (calculated.py), its peaks are at the
+calculated shifts instead, and the card says by which method; where they have not, it offers to.
 """
 
 from __future__ import annotations
@@ -59,7 +58,7 @@ def answer(params: dict, table, host=None) -> dict:
     for calculation in calculations:
         if calculation.state == 'failed':
             notes.append({'type': 'note', 'tone': 'warning',
-                          'text': f'ORCA could not calculate the shifts: {calculation.message or "it failed"}'})
+                          'text': f'The shifts could not be calculated: {calculation.message or "it failed"}'})
             break
     if rough:
         notes.append({'type': 'note', 'tone': 'warning',

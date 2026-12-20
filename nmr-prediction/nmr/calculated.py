@@ -1,5 +1,6 @@
-"""Shifts calculated with the user's own ORCA, through Chemetis's `calculate` (the `orca`
-capability): asked about on every card, started only from the "Calculate NMR with ORCA" action.
+"""Shifts calculated through Chemetis's `calculate` (the `calculate` capability), by its action
+`nmr`: the program and level are the user's, the chain they give the action in Chemetis. Asked
+about on every card, started only from the "Calculate NMR" action.
 
 Chemetis answers per molecule with a state, and once done, the server's result (`shifts_ppm`, per
 atom of the calculated geometry) and `atoms`: each drawn atom's index into it, with the indices
@@ -13,9 +14,9 @@ from dataclasses import dataclass, field
 
 from .host import HostError
 
-KIND = 'orca.nmr'
-ACTION = 'calculate-orca'
-BUTTON = 'Calculate NMR with ORCA'
+CALCULATE = 'nmr'
+ACTION = 'calculate-nmr'
+BUTTON = 'Calculate NMR'
 
 
 @dataclass
@@ -36,7 +37,7 @@ def ask(host, document_id: str, molecule_id: str, start: bool = False) -> Calcul
         return Calculation('unavailable')
     try:
         reply = host.call('calculate', {'documentId': document_id, 'moleculeId': molecule_id,
-                                        'kind': KIND, 'start': start})
+                                        'action': CALCULATE, 'start': start})
     except HostError as error:
         # Not allowed, or a Chemetis that predates calculate: the card is as it always was
         return Calculation('unavailable', str(error))

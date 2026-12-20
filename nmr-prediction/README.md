@@ -21,14 +21,15 @@ back.
 Labels (OMe, Ph, Boc) are predicted as the groups they stand for, and light up the label.
 Groups without a structure (R, X) are not predicted.
 
-## Calculated shifts, with ORCA
+## Calculated shifts
 
-Where ORCA is set up in Chemetis (Settings → Calculations), the card offers **Calculate NMR with
-ORCA** (also in the Space palette). Chemetis runs GIAO shieldings at TPSS/pcSseg-1 on the
-optimised geometry, against TMS at the same level, and shows its progress in the card. Once
-done, the peaks move to the calculated shifts (each class's mean, multiplets as before), the
-card says "Calculated" and names the method, and Copy says "calculated". A shift the
-calculation lacks stays predicted and says so. Without ORCA the card is exactly as above.
+The card offers **Calculate NMR** (also in the Space palette). Chemetis runs the chain of
+calculations the user gives this action (asked the first time, and kept in Settings →
+Calculations → Buttons; with ORCA set up, its "Conformers to shifts" chain is GIAO shieldings at
+TPSS/pcSseg-1 over the conformers, against TMS), and shows its progress in the card. Once done,
+the peaks move to the calculated shifts (each class's mean, multiplets as before), the card says
+"Calculated" and names the method, and Copy says "calculated". A shift the calculation lacks stays
+predicted and says so. With nothing calculated the card is exactly as above.
 
 ## How it talks to Chemetis
 
@@ -38,9 +39,9 @@ It declares one card (`contributes.cards` in plugin.json, `input: "structure"`).
 answers with. The plugin never changes the drawing and needs no network.
 
 - `scene:read`: the structures, and for its action the selection's (`get-structure`).
-- `orca`: Chemetis's `calculate` (`nmr/calculated.py`). The card only asks what there is
-  (`start: false`); the action **Calculate NMR with ORCA** starts the job. Chemetis runs ORCA, so
-  the plugin never sees where it is installed.
+- `calculate`: Chemetis's `calculate` with the action `nmr` (`nmr/calculated.py`). The card only
+  asks what there is (`start: false`); the action **Calculate NMR** starts the job. Which program
+  runs it is the user's choice in Chemetis, so the plugin never knows it.
 
 Turn it on in Chemetis's Settings → Plugins.
 

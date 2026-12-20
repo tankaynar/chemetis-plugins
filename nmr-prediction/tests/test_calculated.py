@@ -65,15 +65,15 @@ def test_the_card_asks_without_starting(table, raw):
     host = StubHost()
     answer(table, structure(raw, 'propan-1-ol'), host)
     assert host.calls == [('calculate', {'documentId': 'doc', 'moleculeId': 'm1',
-                                         'kind': 'orca.nmr', 'start': False})]
+                                         'action': 'nmr', 'start': False})]
 
 
 def test_nothing_calculated_offers_the_button(table, raw):
     result = answer(table, structure(raw, 'propan-1-ol'), StubHost({'state': 'none'}))
     assert result['subtitle'] == 'Predicted'
     for view in result['views']:
-        assert blocks(view, 'button') == [{'type': 'button', 'label': 'Calculate NMR with ORCA',
-                                           'action': 'calculate-orca'}]
+        assert blocks(view, 'button') == [{'type': 'button', 'label': 'Calculate NMR',
+                                           'action': 'calculate-nmr'}]
 
 
 def test_running_shows_the_prediction_without_the_button(table, raw):
@@ -83,10 +83,10 @@ def test_running_shows_the_prediction_without_the_button(table, raw):
     assert not blocks(result['views'][0], 'button')
 
 
-def test_without_orca_the_card_is_as_it_was(table, raw):
+def test_with_nothing_to_calculate_with_the_card_is_as_it_was(table, raw):
     entry = structure(raw, 'propan-1-ol')
-    unavailable = answer(table, entry, StubHost({'state': 'unavailable', 'message': 'ORCA is not set up'}))
-    refused = answer(table, entry, StubHost(refuse="did not declare the 'orca' capability"))
+    unavailable = answer(table, entry, StubHost({'state': 'unavailable', 'message': 'ORCA not found'}))
+    refused = answer(table, entry, StubHost(refuse="did not declare the 'calculate' capability"))
     plain = answer(table, entry, None)
     assert unavailable == refused == plain
     assert not blocks(plain['views'][0], 'button')
@@ -157,9 +157,9 @@ def test_the_action_with_nothing_selected_takes_the_drawing():
 
 
 def test_the_action_reports_why_it_cannot():
-    host = StubHost({'state': 'unavailable', 'message': 'ORCA is not set up'},
+    host = StubHost({'state': 'unavailable', 'message': 'ORCA not found'},
                     {'documentId': 'doc', 'structures': [{'moleculeId': 'm1'}]})
-    assert main.calculate(host, {'context': {}}) == {'ok': False, 'error': 'ORCA is not set up'}
+    assert main.calculate(host, {'context': {}}) == {'ok': False, 'error': 'ORCA not found'}
     empty = StubHost(structures={'documentId': 'doc', 'structures': [], 'empty': 'No atoms in the selection.'})
     assert main.calculate(empty, {'context': {}}) == {'ok': False, 'error': 'No atoms in the selection.'}
 

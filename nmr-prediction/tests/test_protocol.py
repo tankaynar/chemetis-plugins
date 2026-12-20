@@ -27,7 +27,7 @@ def test_initialize_card_shutdown(raw):
     assert done.returncode == 0, done.stderr
     asked = [r for r in replies if r.get('method') == 'calculate']
     assert [r['params'] for r in asked] == [{'documentId': 'd', 'moleculeId': raw['toluene']['moleculeId'],
-                                             'kind': 'orca.nmr', 'start': False}]
+                                             'action': 'nmr', 'start': False}]
     answers = [r for r in replies if 'method' not in r]
     assert [r['id'] for r in answers] == [1, 2]
     assert [v['id'] for v in answers[1]['result']['views']] == ['1h', '13c']

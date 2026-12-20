@@ -5,8 +5,8 @@ Chemetis sends the selected structures as it perceives them (a `card`
 request); this answers with the spectra to draw, each peak linked to its atoms. It never
 changes the drawing, and needs no network: the shift table is in data/.
 
-Where the user has ORCA set up in Chemetis, its "Calculate NMR with ORCA" action asks Chemetis to
-calculate the shifts (`calculate`, the `orca` capability), and the card shows them once done.
+Its "Calculate NMR" action asks Chemetis to calculate the shifts (`calculate`, by the action
+`nmr`: the program is the user's choice in Chemetis), and the card shows them once done.
 
     python3 main.py [--data data/shifts.bin.gz]
 
@@ -48,7 +48,7 @@ def find_data(path: str) -> str:
 
 
 def calculate(host: Host, params: dict) -> dict:
-    """Calculate NMR with ORCA: each selected molecule (each one drawn, with nothing selected)."""
+    """Calculate NMR: each selected molecule (each one drawn, with nothing selected)."""
     context = params.get('context') or {}
     payload = {'selection': True} if context.get('atoms') or context.get('bonds') else {}
     try:
@@ -62,7 +62,7 @@ def calculate(host: Host, params: dict) -> dict:
     for molecule_id in molecules:
         answer = calculated.ask(host, document_id, molecule_id, start=True)
         if answer.state in ('unavailable', 'failed'):
-            return {'ok': False, 'error': answer.message or "ORCA can't calculate this."}
+            return {'ok': False, 'error': answer.message or "This can't be calculated."}
     return {'ok': True}
 
 

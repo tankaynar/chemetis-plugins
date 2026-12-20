@@ -6,14 +6,14 @@
   "icon": "icon.svg",
   "license": "MIT; shift data under the nmrshiftdb2 Database License",
   "exec": { "command": "python3", "args": ["main.py", "--data", "data/shifts.bin.gz"] },
-  "capabilities": ["scene:read", "orca"],
+  "capabilities": ["scene:read", "calculate"],
   "contributes": {
     "actions": [
-      { "id": "calculate-orca",
-        "label": "Calculate NMR with ORCA",
+      { "id": "calculate-nmr",
+        "label": "Calculate NMR",
         "appliesTo": "has-atoms",
         "section": "NMR",
-        "subtitle": "Calculated ¹H and ¹³C shifts for the selection, with your ORCA" }
+        "subtitle": "Calculated ¹H and ¹³C shifts for the selection" }
     ],
     "cards": [
       { "id": "nmr",
