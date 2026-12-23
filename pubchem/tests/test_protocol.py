@@ -10,6 +10,7 @@ import urllib.error
 from conftest import HEMIN_SMILES, ROOT, FakePubChem, offline, refusing
 
 import main
+from pubchem_search import net
 from pubchem_search.plugin import BUSY, REFUSED, UNREACHABLE, PubChemPlugin
 
 
@@ -66,6 +67,10 @@ def test_a_busy_pubchem_says_so():
     fake = FakePubChem({'/compound/name/': busy, '/autocomplete/': busy})
     [reply] = ask(PubChemPlugin(fake), query('aspirin'))
     assert reply['result']['message'] == BUSY
+
+
+def test_the_name_sent_is_not_one_pubchem_turns_away():
+    assert 'metis' not in net.USER_AGENT.lower()
 
 
 def test_a_refusal_is_a_message_not_an_empty_search():

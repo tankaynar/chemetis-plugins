@@ -11,7 +11,11 @@ import ssl
 import sys
 import urllib.request
 
-USER_AGENT = 'Chemetis-PubChem/1.0'
+# What the plugin is, without the app's name: PubChem's web server answers 404 to every
+# User-Agent containing "metis" (seen 2026-12-23), which "Chemetis" does. That is most likely
+# version 3 of the OWASP Core Rule Set, whose list of vulnerability scanners has one named Metis
+# and matches it anywhere in the name. Put the app's name back once they lift that.
+USER_AGENT = 'PubChem-Search-Plugin/1.0'
 
 # Where operating systems keep their root certificates as one PEM file: macOS (the system
 # bundle Apple maintains), Debian/Ubuntu/Arch, Fedora/RHEL, openSUSE, Alpine.
