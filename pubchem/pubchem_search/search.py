@@ -36,6 +36,18 @@ class NotFound(Exception):
     pass
 
 
+def _is_not_found(error):
+    """Whether an HTTPError is PubChem saying it has no such thing. Its "no" names itself in the
+    body; a 404 without that is PubChem's web server turning the request away (it does so by
+    User-Agent), and reading that as "no" would show an empty search for a compound it has."""
+    if error.code != 404:
+        return False
+    try:
+        return b'PUGREST.NotFound' in error.read()
+    except OSError:
+        return False
+
+
 def _log(message):
     print(f'[pubchem] {message}', file=sys.stderr, flush=True)
 
@@ -49,11 +61,11 @@ def _json(fetch, url, timeout):
 
 
 def _cids(fetch, url, timeout=4):
-    """The CIDs a lookup answers, or none: PubChem answers 404 for a name it does not know."""
+    """The CIDs a lookup answers, or none for a name PubChem does not know."""
     try:
         return _json(fetch, url, timeout).get('IdentifierList', {}).get('CID', [])
     except urllib.error.HTTPError as e:
-        if e.code == 404:
+        if _is_not_found(e):
             return []
         raise
 
@@ -131,7 +143,7 @@ def search(query, fetch, limit=LIMIT):
         url = f'{BASE}/pug/compound/cid/{",".join(str(c) for c, _, _ in unique)}/property/{PROPERTIES}/JSON'
         table = _json(fetch, url, 5).get('PropertyTable', {}).get('Properties', [])
     except urllib.error.HTTPError as e:
-        if e.code == 404:
+        if _is_not_found(e):
             return []
         raise
     by_cid = {p.get('CID'): p for p in table}
@@ -163,7 +175,7 @@ def record_2d(cid, fetch):
     try:
         sdf = fetch(f'{BASE}/pug/compound/cid/{int(cid)}/SDF?record_type=2d', 8).decode('utf-8', 'replace')
     except urllib.error.HTTPError as e:
-        if e.code == 404:
+        if _is_not_found(e):
             raise NotFound(f'PubChem has no drawing of CID {cid}')
         raise
     record = sdf.replace('\r\n', '\n').split('$$$$')[0]

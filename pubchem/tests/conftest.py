@@ -25,8 +25,11 @@ def props(cid, title, smiles='C', formula='CH4'):
             'SMILES': smiles, 'IUPACName': title.lower(), 'InChI': 'InChI=1S/CH4/h1H4'}
 
 
+NOT_FOUND = b'{"Fault": {"Code": "PUGREST.NotFound", "Message": "No CID found"}}'
+
+
 class FakePubChem:
-    """Answers by URL fragment; anything unscripted is a 404, as PubChem answers it."""
+    """Answers by URL fragment; anything unscripted is PubChem's own "not found"."""
 
     def __init__(self, routes):
         self.routes = routes
@@ -41,7 +44,12 @@ class FakePubChem:
                 if isinstance(body, BaseException):
                     raise body
                 return body.encode() if isinstance(body, str) else json.dumps(body).encode()
-        raise urllib.error.HTTPError(url, 404, 'Not Found', {}, io.BytesIO(b''))
+        raise urllib.error.HTTPError(url, 404, 'Not Found', {}, io.BytesIO(NOT_FOUND))
+
+
+def refusing(url, timeout):
+    """PubChem's web server turning the client away: a 404 whose body is a web page."""
+    raise urllib.error.HTTPError(url, 404, 'Not Found', {}, io.BytesIO(b'<!DOCTYPE html>\n<html lang="en">'))
 
 
 def offline(url, timeout):

@@ -30,11 +30,14 @@ OFFLINE_SECONDS = 10.0
 
 UNREACHABLE = 'PubChem could not be reached.'
 BUSY = 'PubChem is busy. Try again in a moment.'
+REFUSED = 'PubChem refused the request.'
 
 
 def _failure_message(error):
     if isinstance(error, urllib.error.HTTPError) and error.code in (429, 503):
         return BUSY
+    if isinstance(error, urllib.error.HTTPError) and 400 <= error.code < 500:
+        return REFUSED
     if isinstance(error, (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError, OSError)):
         return UNREACHABLE
     return 'The search failed.'

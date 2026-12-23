@@ -7,10 +7,10 @@ import subprocess
 import sys
 import urllib.error
 
-from conftest import HEMIN_SMILES, ROOT, FakePubChem, offline
+from conftest import HEMIN_SMILES, ROOT, FakePubChem, offline, refusing
 
 import main
-from pubchem_search.plugin import BUSY, UNREACHABLE, PubChemPlugin
+from pubchem_search.plugin import BUSY, REFUSED, UNREACHABLE, PubChemPlugin
 
 
 def ask(plugin, *messages):
@@ -66,6 +66,17 @@ def test_a_busy_pubchem_says_so():
     fake = FakePubChem({'/compound/name/': busy, '/autocomplete/': busy})
     [reply] = ask(PubChemPlugin(fake), query('aspirin'))
     assert reply['result']['message'] == BUSY
+
+
+def test_a_refusal_is_a_message_not_an_empty_search():
+    for text in ('aspirin', '2244', 'BSYNRYMUTXBXSQ-UHFFFAOYSA-N'):
+        [reply] = ask(PubChemPlugin(refusing), query(text))
+        assert reply['result'] == {'results': [], 'message': REFUSED}
+
+
+def test_placing_a_row_pubchem_refuses_says_so():
+    [reply] = ask(PubChemPlugin(refusing), invoke('2244'))
+    assert reply['result'] == {'ok': False, 'error': REFUSED}
 
 
 def test_choosing_a_row_answers_the_drawing_to_place(heme_pubchem):
